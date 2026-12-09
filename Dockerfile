@@ -1,10 +1,22 @@
-FROM ubuntu
+FROM python:3.12-slim
 
-RUN apt-get update
-RUN apt-get install -y python3-flask
+# Setting the working directory inside the container
+WORKDIR /app
 
-COPY app.py /opt/app.py
+# Installing Flask without caching to reduce image size
+RUN pip install --no-cache-dir Flask
 
-ENV FLASK_APP=/opt/app.py
+# Copying the application code into the container
+COPY app.py .
 
-ENTRYPOINT ["flask", "run", "--host=0.0.0.0"]
+# Creating a non-root user for security purposes
+RUN useradd --create-home --shell /usr/sbin/nologin appuser
+
+# Switching to the non-root user
+USER appuser 
+
+# Exposing the port that the Flask app will run on
+EXPOSE 5000
+
+# Running the Flask application
+CMD [ "python", "app.py" ]
